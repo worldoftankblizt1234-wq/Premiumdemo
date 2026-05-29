@@ -2,179 +2,91 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>SBIDI PREMIUM - Dashboard nâng cao cho khách test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SBIDI PREMIUM - Click vào biểu đồ được</title>
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; background: #0a0f1e; font-family: 'Inter', 'Segoe UI', sans-serif; color: #e2e8f0; overflow: hidden; }
+        .app-wrapper { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
         
-        body {
-            background: #0a0f1e;
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-            color: #e2e8f0;
-            height: 100vh;
-            overflow: hidden;
-        }
+        .premium-header { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 10px 20px; border-bottom: 2px solid #8b5cf6; flex-shrink: 0; }
+        .logo-area { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #a855f7, #ec4899); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+        .logo h1 { font-size: 1rem; margin: 0; background: linear-gradient(135deg, #c084fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo p { font-size: 0.55rem; color: #94a3b8; margin: 0; }
+        .header-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
         
-        .app-wrapper {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow: hidden;
-        }
-        
-        .premium-header {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-            padding: 16px 24px;
-            border-bottom: 2px solid #8b5cf6;
-            flex-shrink: 0;
-        }
-        
-        .logo-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        
-        .logo-icon {
-            width: 44px;
-            height: 44px;
-            background: linear-gradient(135deg, #a855f7, #ec4899);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
-        
-        .logo h1 { font-size: 1.3rem; margin: 0; background: linear-gradient(135deg, #c084fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .logo p { font-size: 0.7rem; color: #94a3b8; margin: 0; }
-        
-        .header-buttons { display: flex; gap: 12px; }
-        .btn-premium { background: rgba(139,92,246,0.2); border: 1px solid #8b5cf6; color: #c084fc; padding: 8px 20px; border-radius: 40px; font-weight: 600; transition: 0.2s; cursor: pointer; }
+        .btn-premium, .btn-glass, .btn-success-custom, .btn-danger-custom { padding: 5px 12px; border-radius: 40px; font-weight: 600; font-size: 0.7rem; cursor: pointer; transition: 0.2s; border: none; white-space: nowrap; }
+        .btn-premium { background: rgba(139,92,246,0.2); border: 1px solid #8b5cf6; color: #c084fc; }
         .btn-premium:hover { background: #8b5cf6; color: white; }
-        .btn-glass { background: rgba(255,255,255,0.08); border: none; color: white; padding: 8px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; }
-        .btn-success-custom { background: #10b981; border: none; color: white; padding: 8px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; }
-        .btn-success-custom:hover { background: #059669; }
+        .btn-glass { background: rgba(255,255,255,0.08); color: white; }
+        .btn-success-custom { background: #10b981; color: white; }
+        .btn-danger-custom { background: #ef4444; color: white; }
         
-        .tabs-container {
-            display: flex;
-            gap: 8px;
-            padding: 0 24px;
-            background: #0f172a;
-            border-bottom: 1px solid #334155;
-            flex-shrink: 0;
-            overflow-x: auto;
-            white-space: nowrap;
-        }
-        .tab-btn {
-            padding: 12px 28px;
-            background: transparent;
-            border: none;
-            color: #94a3b8;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: 0.2s;
-            white-space: nowrap;
-        }
-        .tab-btn.active {
-            color: #c084fc;
-            border-bottom-color: #c084fc;
-            background: rgba(139,92,246,0.1);
-        }
+        .tabs-container { display: flex; gap: 4px; padding: 0 16px; background: #0f172a; border-bottom: 1px solid #334155; flex-shrink: 0; overflow-x: auto; }
+        .tab-btn { padding: 8px 16px; background: transparent; border: none; color: #94a3b8; font-weight: 600; font-size: 0.75rem; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .tab-btn.active { color: #c084fc; border-bottom-color: #c084fc; background: rgba(139,92,246,0.1); }
         
-        .content-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px 24px;
-            scroll-behavior: smooth;
-        }
-        
-        .content-area::-webkit-scrollbar { width: 8px; }
-        .content-area::-webkit-scrollbar-track { background: #0f172a; border-radius: 10px; }
+        .content-area { flex: 1; overflow-y: auto; padding: 12px 16px; scroll-behavior: smooth; }
+        .content-area::-webkit-scrollbar { width: 5px; }
+        .content-area::-webkit-scrollbar-track { background: #0f172a; }
         .content-area::-webkit-scrollbar-thumb { background: #8b5cf6; border-radius: 10px; }
-        .content-area::-webkit-scrollbar-thumb:hover { background: #a855f7; }
         
-        .stat-card {
-            background: #1e293b;
-            border-radius: 20px;
-            padding: 18px;
-            border: 1px solid #334155;
-            transition: 0.2s;
-        }
+        .stat-card { background: #1e293b; border-radius: 14px; padding: 10px; border: 1px solid #334155; height: 100%; cursor: pointer; transition: 0.2s; }
         .stat-card:hover { border-color: #8b5cf6; transform: translateY(-2px); }
-        .stat-icon { width: 48px; height: 48px; background: rgba(139,92,246,0.15); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #c084fc; }
-        .stat-value { font-size: 1.8rem; font-weight: 800; margin: 8px 0 4px; }
+        .stat-value { font-size: 1.3rem; font-weight: 800; margin: 4px 0; word-break: break-word; }
         
-        .filter-card {
-            background: #1e293b;
-            border-radius: 20px;
-            padding: 16px 20px;
-            margin-bottom: 20px;
-            border: 1px solid #334155;
-        }
-        .filter-label { font-size: 0.75rem; font-weight: 600; color: #94a3b8; margin-bottom: 4px; display: block; }
-        .filter-input { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 8px 14px; color: white; width: 100%; }
-        .filter-input:focus { outline: none; border-color: #8b5cf6; }
+        .filter-card { background: #1e293b; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #334155; }
+        .filter-label { font-size: 0.65rem; font-weight: 600; color: #94a3b8; margin-bottom: 3px; display: block; }
+        .filter-input, .search-input { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; color: white; width: 100%; font-size: 0.75rem; }
+        .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+        .search-row .search-input { flex: 1; min-width: 100px; }
         
-        .table-premium {
-            background: #1e293b;
-            border-radius: 20px;
-            overflow: auto;
-            max-height: 450px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-        .table-premium table { width: 100%; border-collapse: collapse; min-width: 500px; }
-        .table-premium th { background: #0f172a; padding: 14px 16px; color: #c084fc; position: sticky; top: 0; z-index: 10; font-weight: 600; }
-        .table-premium td { padding: 12px 16px; border-bottom: 1px solid #334155; transition: background 0.2s; }
-        .table-premium tr:hover td { background: rgba(139,92,246,0.1); }
+        .table-premium { background: #1e293b; border-radius: 14px; overflow: auto; max-height: calc(100vh - 280px); min-height: 280px; }
+        .table-premium table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .table-premium th { background: #0f172a; padding: 8px 10px; color: #c084fc; position: sticky; top: 0; white-space: nowrap; }
+        .table-premium td { padding: 6px 10px; border-bottom: 1px solid #334155; white-space: nowrap; }
+        .table-premium tr:hover td { background: rgba(139,92,246,0.1); cursor: pointer; }
         
-        .badge-vip { background: linear-gradient(135deg, #f59e0b, #ef4444); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; display: inline-block; }
-        .badge-potential { background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; display: inline-block; }
-        .badge-normal { background: #475569; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; display: inline-block; }
+        .badge-vip { background: linear-gradient(135deg, #f59e0b, #ef4444); padding: 2px 6px; border-radius: 20px; font-size: 0.6rem; display: inline-block; }
+        .badge-potential { background: linear-gradient(135deg, #3b82f6, #8b5cf6); padding: 2px 6px; border-radius: 20px; font-size: 0.6rem; display: inline-block; }
+        .badge-normal { background: #475569; padding: 2px 6px; border-radius: 20px; font-size: 0.6rem; display: inline-block; }
+        .status-paid { background: rgba(16,185,129,0.2); color: #10b981; padding: 2px 6px; border-radius: 20px; font-size: 0.6rem; display: inline-block; }
+        .status-unpaid { background: rgba(245,158,11,0.2); color: #f59e0b; padding: 2px 6px; border-radius: 20px; font-size: 0.6rem; display: inline-block; }
         
-        .chart-container { background: #1e293b; border-radius: 20px; padding: 16px; border: 1px solid #334155; margin-bottom: 20px; }
+        .btn-table { padding: 3px 8px; font-size: 0.65rem; border-radius: 16px; background: #10b981; border: none; color: white; cursor: pointer; }
+        .btn-table-danger { background: #ef4444; }
+        .btn-table:hover { opacity: 0.8; }
+        .btn-table:disabled { background: #334155; cursor: not-allowed; }
         
-        .modal-custom {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.8);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-content-custom {
-            background: #1e293b;
-            border-radius: 24px;
-            padding: 24px;
-            width: 90%;
-            max-width: 450px;
-            border: 1px solid #8b5cf6;
-        }
+        .chart-container { background: #1e293b; border-radius: 14px; padding: 10px; border: 1px solid #334155; margin-bottom: 12px; height: 100%; position: relative; }
+        .chart-container canvas { cursor: pointer; }
+        
+        .modal-custom { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-content-custom { background: #1e293b; border-radius: 20px; padding: 18px; width: 90%; max-width: 420px; border: 1px solid #8b5cf6; }
+        .toast-notify { position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 10px 20px; border-radius: 40px; font-size: 0.8rem; z-index: 1100; animation: fadeOut 3s forwards; }
+        @keyframes fadeOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
         
         @media (max-width: 768px) {
-            .tabs-container { overflow-x: auto; }
-            .tab-btn { padding: 10px 16px; font-size: 0.8rem; }
-            .stat-value { font-size: 1.3rem; }
+            .stat-value { font-size: 1rem; }
+            .search-row { flex-direction: column; }
+            .search-row .search-input { width: 100%; }
+            .table-premium { max-height: calc(100vh - 350px); }
         }
+        .text-muted { color: #94a3b8 !important; }
+        .d-flex { display: flex; }
+        .gap-2 { gap: 8px; }
+        .mt-2 { margin-top: 8px; }
+        .mb-2 { margin-bottom: 8px; }
+        .w-100 { width: 100%; }
+        .text-center { text-align: center; }
     </style>
 </head>
 <body>
@@ -183,104 +95,126 @@
         <div class="logo-area">
             <div class="logo">
                 <div class="logo-icon">⭐</div>
-                <div><h1>SBIDI PREMIUM DEMO</h1><p>Dashboard nâng cao - Dành cho khách test</p></div>
+                <div><h1>SBIDI PREMIUM</h1><p>Click vào biểu đồ - Xem chi tiết</p></div>
             </div>
             <div class="header-buttons">
-                <button class="btn-premium" id="resetDataBtn">Reset Data</button>
-                <button class="btn-glass" id="backToHomeBtn">Quay về SBIDI DEV</button>
+                <button class="btn-premium" id="exportExcelBtn"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</button>
+                <button class="btn-premium" id="resetDataBtn"><i class="bi bi-arrow-repeat"></i> Reset</button>
+                <button class="btn-glass" id="backToHomeBtn"><i class="bi bi-house-door"></i> Quay về</button>
             </div>
         </div>
     </div>
     
     <div class="tabs-container">
-        <button class="tab-btn active" data-tab="dashboard">Dashboard Tổng quan</button>
-        <button class="tab-btn" data-tab="customers">Quản lý Khách hàng</button>
-        <button class="tab-btn" data-tab="transactions">Lịch sử Giao dịch</button>
-        <button class="tab-btn" data-tab="analytics">Phân tích nâng cao</button>
+        <button class="tab-btn active" data-tab="dashboard">📊 Tổng quan</button>
+        <button class="tab-btn" data-tab="customers">👥 Khách hàng</button>
+        <button class="tab-btn" data-tab="transactions">💰 Giao dịch</button>
+        <button class="tab-btn" data-tab="analytics">📈 Phân tích</button>
+        <button class="tab-btn" data-tab="logs">📜 Nhật ký</button>
     </div>
     
     <div class="content-area">
-        <!-- TAB 1: DASHBOARD -->
+        <!-- DASHBOARD -->
         <div id="tab-dashboard" class="tab-content" style="display: block;">
-            <div class="row g-4 mb-4">
-                <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><div class="stat-icon">👥</div></div><div class="stat-value" id="statCustomers">0</div><div class="text-muted">Tổng khách hàng</div><small class="text-success">↑ 15%</small></div></div>
-                <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><div class="stat-icon">💰</div></div><div class="stat-value" id="statRevenue">0đ</div><div class="text-muted">Tổng doanh thu</div><small class="text-warning">↑ 22%</small></div></div>
-                <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><div class="stat-icon">📋</div></div><div class="stat-value" id="statTransactions">0</div><div class="text-muted">Tổng giao dịch</div><small class="text-info">+12</small></div></div>
-                <div class="col-md-3"><div class="stat-card"><div class="d-flex justify-content-between"><div class="stat-icon">⭐</div></div><div class="stat-value" id="statVip">0</div><div class="text-muted">Khách VIP</div><small class="text-warning">Top cao cấp</small></div></div>
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-3"><div class="stat-card" onclick="showNotification('Tổng khách hàng: ' + document.getElementById('statCustomers').innerText)"><div class="stat-value" id="statCustomers">0</div><div class="text-muted">Tổng khách</div></div></div>
+                <div class="col-6 col-md-3"><div class="stat-card" onclick="showNotification('Doanh thu đã thu: ' + document.getElementById('statRevenue').innerText)"><div class="stat-value" id="statRevenue">0đ</div><div class="text-muted">Doanh thu đã thu</div></div></div>
+                <div class="col-6 col-md-3"><div class="stat-card" onclick="showNotification('Công nợ cần thu: ' + document.getElementById('statUnpaid').innerText)"><div class="stat-value" id="statUnpaid">0đ</div><div class="text-muted">Công nợ</div></div></div>
+                <div class="col-6 col-md-3"><div class="stat-card" onclick="showNotification('Tổng số giao dịch: ' + document.getElementById('statTransactions').innerText)"><div class="stat-value" id="statTransactions">0</div><div class="text-muted">Tổng giao dịch</div></div></div>
             </div>
-            <div class="row">
-                <div class="col-lg-8"><div class="chart-container"><h5>Doanh thu 7 ngày qua</h5><canvas id="revenueChart" height="200"></canvas></div></div>
-                <div class="col-lg-4"><div class="chart-container"><h5>Phân loại khách</h5><canvas id="pieChart" height="180"></canvas><hr><h6>Top 3 khách VIP</h6><div id="topCustomersList"></div></div></div>
+            <div class="row g-2">
+                <div class="col-lg-8"><div class="chart-container"><h6>Doanh thu 7 ngày qua - Click vào cột để xem chi tiết</h6><canvas id="revenueChart" height="160"></canvas></div></div>
+                <div class="col-lg-4"><div class="chart-container"><h6>Phân loại khách - Click vào phần trăm</h6><canvas id="pieChart" height="130"></canvas><hr><h6>Top 3 VIP - Click để xem giao dịch</h6><div id="topCustomersList" class="small"></div></div></div>
             </div>
-            <div class="chart-container mt-3"><h5>Doanh thu theo nhóm khách</h5><canvas id="barChart" height="150"></canvas></div>
         </div>
         
-        <!-- TAB 2: QUẢN LÝ KHÁCH HÀNG -->
+        <!-- KHÁCH HÀNG -->
         <div id="tab-customers" class="tab-content" style="display: none;">
             <div class="filter-card">
-                <div class="row g-3">
-                    <div class="col-md-3"><label class="filter-label">Tên khách</label><input type="text" id="searchName" class="filter-input" placeholder="Nhập tên..."></div>
-                    <div class="col-md-3"><label class="filter-label">Số điện thoại</label><input type="text" id="searchPhone" class="filter-input" placeholder="Nhập SĐT..."></div>
-                    <div class="col-md-3"><label class="filter-label">Loại khách</label><select id="searchType" class="filter-input"><option value="">Tất cả</option><option value="vip">VIP</option><option value="potential">Tiềm năng</option><option value="normal">Thường</option></select></div>
-                    <div class="col-md-3"><label class="filter-label">Chi tối thiểu</label><input type="number" id="searchMinSpent" class="filter-input" placeholder="Số tiền tối thiểu"></div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-md-6"><button class="btn-premium w-100" id="applyFilterBtn" style="background:#8b5cf6; color:white;">Tìm kiếm nâng cao</button></div>
-                    <div class="col-md-6"><button class="btn-success-custom w-100" id="openAddCustomerModalBtn">+ Thêm khách hàng mới</button></div>
+                <div class="search-row">
+                    <input type="text" id="searchName" class="search-input" placeholder="🔍 Tên khách">
+                    <input type="text" id="searchPhone" class="search-input" placeholder="📞 Số điện thoại">
+                    <select id="searchType" class="search-input" style="width: auto;"><option value="">Loại</option><option value="vip">VIP</option><option value="potential">Tiềm năng</option><option value="normal">Thường</option></select>
+                    <button class="btn-premium" id="applyFilterBtn">Tìm</button>
+                    <button class="btn-success-custom" id="openAddCustomerModalBtn">+ Thêm khách</button>
                 </div>
             </div>
-            <div class="table-premium"><table id="customersTable"><thead><tr><th>Tên</th><th>SĐT</th><th>Loại</th><th>Tổng chi</th><th>Số GD</th></tr></thead><tbody id="customersTbody"></tbody></table></div>
+            <div class="table-premium">
+                <table><thead><tr><th>Tên</th><th>SĐT</th><th>Loại</th><th>Tổng chi</th><th>GD</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody id="customersTbody"></tbody></table>
+            </div>
         </div>
         
-        <!-- TAB 3: LỊCH SỬ GIAO DỊCH -->
+        <!-- GIAO DỊCH -->
         <div id="tab-transactions" class="tab-content" style="display: none;">
             <div class="filter-card">
-                <div class="row g-3">
-                    <div class="col-md-4"><label class="filter-label">Tên khách</label><input type="text" id="transSearchName" class="filter-input" placeholder="Tên khách..."></div>
-                    <div class="col-md-4"><label class="filter-label">Từ ngày</label><input type="date" id="transDateFrom" class="filter-input"></div>
-                    <div class="col-md-4"><label class="filter-label">Số tiền tối thiểu</label><input type="number" id="transMinAmount" class="filter-input" placeholder="VD: 1000000"></div>
-                </div>
-                <div class="row mt-3">
-                    <div class="col-md-6"><button class="btn-premium w-100" id="applyTransFilterBtn" style="background:#8b5cf6; color:white;">Tìm kiếm nâng cao</button></div>
-                    <div class="col-md-6"><button class="btn-success-custom w-100" id="openAddTransactionModalBtn">+ Thêm giao dịch mới</button></div>
+                <div class="search-row">
+                    <input type="text" id="transSearchName" class="search-input" placeholder="🔍 Tên khách">
+                    <input type="date" id="transDateFrom" class="search-input" style="width: auto;">
+                    <input type="number" id="transMinAmount" class="search-input" placeholder="💰 Tiền tối thiểu">
+                    <button class="btn-premium" id="applyTransFilterBtn">Tìm</button>
+                    <button class="btn-success-custom" id="openAddTransactionModalBtn">+ Thêm GD</button>
                 </div>
             </div>
-            <div class="table-premium"><table id="transactionsTable"><thead><tr><th>Khách hàng</th><th>Số tiền</th><th>Ngày</th><th>Ghi chú</th></tr></thead><tbody id="transactionsTbody"></tbody></table></div>
+            <div class="table-premium">
+                <table><thead><tr><th>Khách hàng</th><th>Số tiền</th><th>Ngày GD</th><th>Ghi chú</th><th>Trạng thái</th><th>Ngày TT</th><th>Thao tác</th></tr></thead><tbody id="transactionsTbody"></tbody></table>
+            </div>
         </div>
         
-        <!-- TAB 4: PHÂN TÍCH NÂNG CAO (ĐÃ SỬA LỖI) -->
+        <!-- PHÂN TÍCH -->
         <div id="tab-analytics" class="tab-content" style="display: none;">
-            <div class="row">
-                <div class="col-md-6"><div class="chart-container"><h5>📊 Top khách theo chi tiêu</h5><canvas id="topSpendersChartAnalytics" height="250"></canvas></div></div>
-                <div class="col-md-6"><div class="chart-container"><h5>📈 Số lượng giao dịch theo tháng</h5><canvas id="monthlyTxChartAnalytics" height="250"></canvas></div></div>
+            <div class="row g-2">
+                <div class="col-md-6"><div class="chart-container"><h6>Top 5 khách chi tiêu cao - Click vào cột để xem chi tiết</h6><canvas id="topSpendersChart" height="200"></canvas></div></div>
+                <div class="col-md-6"><div class="chart-container"><h6>Giao dịch theo tháng - Click vào cột</h6><canvas id="monthlyTxChart" height="200"></canvas></div></div>
             </div>
-            <div class="row mt-3">
-                <div class="col-md-12"><div class="chart-container"><h5>💰 Doanh thu tích lũy</h5><canvas id="cumulativeChartAnalytics" height="200"></canvas></div></div>
+            <div class="chart-container"><h6>Doanh thu tích lũy - Click vào điểm để xem</h6><canvas id="cumulativeChart" height="160"></canvas></div>
+        </div>
+        
+        <!-- NHẬT KÝ -->
+        <div id="tab-logs" class="tab-content" style="display: none;">
+            <div class="filter-card">
+                <div class="search-row">
+                    <input type="text" id="logSearch" class="search-input" placeholder="🔍 Tìm kiếm nhật ký...">
+                    <button class="btn-danger-custom" id="clearLogsBtn">🗑 Xóa nhật ký</button>
+                </div>
+            </div>
+            <div class="table-premium">
+                <table><thead><tr><th>Thời gian</th><th>Hành động</th><th>Chi tiết</th><th>Người</th></tr></thead><tbody id="logsTbody"></tbody></table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- MODAL THÊM KHÁCH HÀNG -->
+<!-- MODAL THÊM KHÁCH -->
 <div id="addCustomerModal" style="display:none;" class="modal-custom">
     <div class="modal-content-custom">
-        <h4 class="mb-3">Thêm khách hàng mới</h4>
-        <div class="mb-3"><label class="filter-label">Tên khách hàng</label><input type="text" id="newCustomerName" class="filter-input" placeholder="VD: Nguyễn Văn Test"></div>
-        <div class="mb-3"><label class="filter-label">Số điện thoại</label><input type="text" id="newCustomerPhone" class="filter-input" placeholder="VD: 0909123456"></div>
-        <div class="mb-3"><label class="filter-label">Loại khách</label><select id="newCustomerType" class="filter-input"><option value="normal">Thường</option><option value="potential">Tiềm năng</option><option value="vip">VIP</option></select></div>
-        <div class="d-flex gap-2"><button class="btn-success-custom" id="confirmAddCustomerBtn" style="flex:1;">Thêm khách</button><button class="btn-premium" id="closeCustomerModalBtn" style="flex:1;">Hủy</button></div>
+        <h5>Thêm khách hàng mới</h5>
+        <input type="text" id="newCustomerName" class="filter-input my-2" placeholder="Tên khách hàng *">
+        <input type="text" id="newCustomerPhone" class="filter-input my-2" placeholder="Số điện thoại">
+        <select id="newCustomerType" class="filter-input my-2"><option value="normal">Thường</option><option value="potential">Tiềm năng</option><option value="vip">VIP</option></select>
+        <div class="my-2"><label class="filter-label">📅 Ngày tạo / Ngày gia nhập</label><input type="date" id="newCustomerDate" class="filter-input" value="2025-06-01"></div>
+        <div class="d-flex gap-2 mt-3"><button class="btn-success-custom" id="confirmAddCustomerBtn" style="flex:1;">Thêm khách</button><button class="btn-premium" id="closeCustomerModalBtn" style="flex:1;">Hủy</button></div>
     </div>
 </div>
 
 <!-- MODAL THÊM GIAO DỊCH -->
 <div id="addTransactionModal" style="display:none;" class="modal-custom">
     <div class="modal-content-custom">
-        <h4 class="mb-3">Thêm giao dịch mới</h4>
-        <div class="mb-3"><label class="filter-label">Chọn khách hàng</label><select id="newTransactionCustomerId" class="filter-input"></select></div>
-        <div class="mb-3"><label class="filter-label">Số tiền (VNĐ)</label><input type="number" id="newTransactionAmount" class="filter-input" placeholder="VD: 2000000"></div>
-        <div class="mb-3"><label class="filter-label">Ngày giao dịch</label><input type="date" id="newTransactionDate" class="filter-input"></div>
-        <div class="mb-3"><label class="filter-label">Ghi chú</label><input type="text" id="newTransactionNote" class="filter-input" placeholder="Mô tả..."></div>
-        <div class="d-flex gap-2"><button class="btn-success-custom" id="confirmAddTransactionBtn" style="flex:1;">Thêm giao dịch</button><button class="btn-premium" id="closeTransactionModalBtn" style="flex:1;">Hủy</button></div>
+        <h5>Thêm giao dịch mới</h5>
+        <select id="newTransactionCustomerId" class="filter-input my-2"></select>
+        <input type="number" id="newTransactionAmount" class="filter-input my-2" placeholder="Số tiền (VNĐ) *">
+        <div class="my-2"><label class="filter-label">📅 Ngày giao dịch</label><input type="date" id="newTransactionDate" class="filter-input"></div>
+        <input type="text" id="newTransactionNote" class="filter-input my-2" placeholder="Ghi chú">
+        <div class="d-flex gap-2 mt-3"><button class="btn-success-custom" id="confirmAddTransactionBtn" style="flex:1;">Thêm GD</button><button class="btn-premium" id="closeTransactionModalBtn" style="flex:1;">Hủy</button></div>
+    </div>
+</div>
+
+<!-- MODAL THANH TOÁN -->
+<div id="paymentModal" style="display:none;" class="modal-custom">
+    <div class="modal-content-custom">
+        <h5>Xác nhận thanh toán</h5>
+        <p id="paymentInfo" class="mb-2"></p>
+        <div class="my-2"><label class="filter-label">📅 Ngày thanh toán thực tế</label><input type="date" id="paymentDate" class="filter-input"></div>
+        <div class="d-flex gap-2 mt-3"><button class="btn-success-custom" id="confirmPaymentBtn" style="flex:1;">Xác nhận TT</button><button class="btn-premium" id="closePaymentModalBtn" style="flex:1;">Hủy</button></div>
     </div>
 </div>
 
@@ -288,203 +222,159 @@
     // DỮ LIỆU MẪU
     const DEFAULT_DATA = {
         customers: [
-            { id: 1, name: "Nguyễn Văn An", phone: "0901234001", type: "vip", totalSpent: 18500000, transactionCount: 7 },
-            { id: 2, name: "Trần Thị Bích", phone: "0912345002", type: "vip", totalSpent: 9200000, transactionCount: 5 },
-            { id: 3, name: "Lê Văn Cường", phone: "0923456003", type: "potential", totalSpent: 4800000, transactionCount: 3 },
-            { id: 4, name: "Phạm Thị Dung", phone: "0934567004", type: "normal", totalSpent: 1950000, transactionCount: 2 },
-            { id: 5, name: "Hoàng Văn Em", phone: "0945678005", type: "potential", totalSpent: 6200000, transactionCount: 4 },
-            { id: 6, name: "Ngô Thị Phượng", phone: "0956789006", type: "normal", totalSpent: 850000, transactionCount: 1 },
-            { id: 7, name: "Vũ Văn Giàu", phone: "0967890007", type: "vip", totalSpent: 22500000, transactionCount: 9 },
-            { id: 8, name: "Đặng Thị Hoa", phone: "0978901008", type: "potential", totalSpent: 3500000, transactionCount: 2 }
+            { id: 1, name: "Nguyễn Văn An", phone: "0901234001", type: "vip", totalSpent: 18500000, transactionCount: 7, createDate: "2025-01-15" },
+            { id: 2, name: "Trần Thị Bích", phone: "0912345002", type: "vip", totalSpent: 9200000, transactionCount: 5, createDate: "2025-02-20" },
+            { id: 3, name: "Lê Văn Cường", phone: "0923456003", type: "potential", totalSpent: 4800000, transactionCount: 3, createDate: "2025-03-10" },
+            { id: 4, name: "Phạm Thị Dung", phone: "0934567004", type: "normal", totalSpent: 1950000, transactionCount: 2, createDate: "2025-04-05" },
+            { id: 5, name: "Hoàng Văn Em", phone: "0945678005", type: "potential", totalSpent: 6200000, transactionCount: 4, createDate: "2025-03-25" },
+            { id: 6, name: "Ngô Thị Phượng", phone: "0956789006", type: "normal", totalSpent: 850000, transactionCount: 1, createDate: "2025-05-01" },
+            { id: 7, name: "Vũ Văn Giàu", phone: "0967890007", type: "vip", totalSpent: 22500000, transactionCount: 9, createDate: "2025-01-05" },
+            { id: 8, name: "Đặng Thị Hoa", phone: "0978901008", type: "potential", totalSpent: 3500000, transactionCount: 2, createDate: "2025-04-12" }
         ],
         transactions: [
-            { id: 1, customerId: 1, amount: 5000000, date: "2025-05-20", note: "Đặt cọc dự án lớn" }, { id: 2, customerId: 1, amount: 3500000, date: "2025-05-15", note: "Thanh toán đợt 1" }, { id: 3, customerId: 1, amount: 10000000, date: "2025-05-22", note: "Thanh toán full" },
-            { id: 4, customerId: 2, amount: 4200000, date: "2025-05-18", note: "Hợp đồng phần mềm" }, { id: 5, customerId: 2, amount: 5000000, date: "2025-05-10", note: "Đặt cọc" },
-            { id: 6, customerId: 3, amount: 2800000, date: "2025-05-12", note: "Nâng cấp gói" }, { id: 7, customerId: 3, amount: 2000000, date: "2025-05-05", note: "Mua thêm tính năng" },
-            { id: 8, customerId: 4, amount: 1950000, date: "2025-05-08", note: "Gói cơ bản" },
-            { id: 9, customerId: 5, amount: 3200000, date: "2025-05-14", note: "Đặt cọc" }, { id: 10, customerId: 5, amount: 3000000, date: "2025-05-19", note: "Thanh toán" },
-            { id: 11, customerId: 7, amount: 8000000, date: "2025-05-21", note: "Chuyển khoản" }, { id: 12, customerId: 7, amount: 14500000, date: "2025-05-17", note: "Hợp đồng VIP" },
-            { id: 13, customerId: 8, amount: 2000000, date: "2025-05-09", note: "Tư vấn" }, { id: 14, customerId: 8, amount: 1500000, date: "2025-05-16", note: "Hoàn thiện" }
-        ]
+            { id: 1, customerId: 1, amount: 5000000, date: "2025-05-20", note: "Đặt cọc", status: "paid", paymentDate: "2025-05-20" },
+            { id: 2, customerId: 1, amount: 3500000, date: "2025-05-15", note: "Đợt 1", status: "paid", paymentDate: "2025-05-16" },
+            { id: 3, customerId: 1, amount: 10000000, date: "2025-05-22", note: "Full", status: "unpaid", paymentDate: null },
+            { id: 4, customerId: 2, amount: 4200000, date: "2025-05-18", note: "PM", status: "paid", paymentDate: "2025-05-18" },
+            { id: 5, customerId: 2, amount: 5000000, date: "2025-05-10", note: "Cọc", status: "unpaid", paymentDate: null },
+            { id: 6, customerId: 3, amount: 2800000, date: "2025-05-12", note: "Upgrade", status: "paid", paymentDate: "2025-05-13" },
+            { id: 7, customerId: 3, amount: 2000000, date: "2025-05-05", note: "Addon", status: "unpaid", paymentDate: null },
+            { id: 8, customerId: 4, amount: 1950000, date: "2025-05-08", note: "Basic", status: "paid", paymentDate: "2025-05-09" },
+            { id: 9, customerId: 5, amount: 3200000, date: "2025-05-14", note: "Cọc", status: "unpaid", paymentDate: null },
+            { id: 10, customerId: 5, amount: 3000000, date: "2025-05-19", note: "Thanh toán", status: "paid", paymentDate: "2025-05-20" },
+            { id: 11, customerId: 7, amount: 8000000, date: "2025-05-21", note: "CK", status: "unpaid", paymentDate: null },
+            { id: 12, customerId: 7, amount: 14500000, date: "2025-05-17", note: "VIP", status: "paid", paymentDate: "2025-05-18" },
+            { id: 13, customerId: 8, amount: 2000000, date: "2025-05-09", note: "TV", status: "paid", paymentDate: "2025-05-10" },
+            { id: 14, customerId: 8, amount: 1500000, date: "2025-05-16", note: "HT", status: "unpaid", paymentDate: null }
+        ],
+        logs: []
     };
     
-    let nextCustomerId = 9;
-    let nextTransactionId = 15;
-    let appData = { customers: [], transactions: [] };
+    let nextCustomerId = 9, nextTransactionId = 15;
+    let appData = { customers: [], transactions: [], logs: [] };
+    let pendingPaymentId = null;
     
-    // Biến riêng cho biểu đồ phân tích nâng cao
-    let topSpendersChart = null;
-    let monthlyTxChart = null;
-    let cumulativeChart = null;
-    
-    function loadData() {
-        const stored = localStorage.getItem('sbidi_premium_nangcao');
-        if (stored) { try { const p = JSON.parse(stored); if(p.customers && p.transactions) { appData = p; nextCustomerId = Math.max(...appData.customers.map(c=>c.id), 0) + 1; nextTransactionId = Math.max(...appData.transactions.map(t=>t.id), 0) + 1; return; } } catch(e){} }
-        appData.customers = JSON.parse(JSON.stringify(DEFAULT_DATA.customers));
-        appData.transactions = JSON.parse(JSON.stringify(DEFAULT_DATA.transactions));
-        saveData();
+    function showNotification(msg) {
+        let toast = document.createElement('div');
+        toast.className = 'toast-notify';
+        toast.innerHTML = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
     }
-    function saveData() { localStorage.setItem('sbidi_premium_nangcao', JSON.stringify(appData)); }
     
-    window.resetAllData = function() { if(confirm("Reset toàn bộ dữ liệu demo?")) { appData.customers = JSON.parse(JSON.stringify(DEFAULT_DATA.customers)); appData.transactions = JSON.parse(JSON.stringify(DEFAULT_DATA.transactions)); nextCustomerId = 9; nextTransactionId = 15; saveData(); renderAllTabs(); alert("Đã reset dữ liệu!"); } };
+    function addLog(action, detail) { appData.logs.unshift({ time: new Date().toLocaleString('vi-VN'), action, detail, user: "Admin" }); if (appData.logs.length > 100) appData.logs.pop(); saveData(); if (document.getElementById('tab-logs').style.display !== 'none') renderLogsTable(); }
+    function loadData() { const stored = localStorage.getItem('sbidi_clickable_charts'); if (stored) { try { const p = JSON.parse(stored); if(p.customers && p.transactions && p.logs) { appData = p; nextCustomerId = Math.max(...appData.customers.map(c=>c.id), 0) + 1; nextTransactionId = Math.max(...appData.transactions.map(t=>t.id), 0) + 1; return; } } catch(e){} } appData = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveData(); }
+    function saveData() { localStorage.setItem('sbidi_clickable_charts', JSON.stringify(appData)); }
+    
+    window.resetAllData = function() { if(confirm("Reset toàn bộ dữ liệu?")) { appData = JSON.parse(JSON.stringify(DEFAULT_DATA)); nextCustomerId = 9; nextTransactionId = 15; saveData(); renderAllTabs(); addLog("Reset dữ liệu", "Reset toàn bộ"); showNotification("Đã reset dữ liệu!"); } };
     window.goBackToHome = function() { window.location.href = 'https://sbidi-dev.pages.dev/'; };
     
-    function addCustomer(name, phone, type) {
-        if(!name.trim()) { alert("Vui lòng nhập tên khách hàng!"); return false; }
-        const newId = nextCustomerId++;
-        const newCustomer = { id: newId, name: name.trim(), phone: phone.trim(), type: type, totalSpent: 0, transactionCount: 0 };
-        appData.customers.push(newCustomer);
-        saveData();
-        renderAllTabs();
-        return true;
-    }
-    
-    function addTransaction(customerId, amount, date, note) {
-        if(!customerId) { alert("Vui lòng chọn khách hàng!"); return false; }
-        if(!amount || amount <= 0) { alert("Vui lòng nhập số tiền hợp lệ!"); return false; }
-        if(!date) { alert("Vui lòng chọn ngày!"); return false; }
-        const newId = nextTransactionId++;
-        const newTransaction = { id: newId, customerId: parseInt(customerId), amount: parseInt(amount), date: date, note: note || "" };
-        appData.transactions.push(newTransaction);
-        
-        const customer = appData.customers.find(c => c.id === parseInt(customerId));
-        if(customer) {
-            customer.totalSpent += parseInt(amount);
-            customer.transactionCount += 1;
+    // HÀM THANH TOÁN
+    window.openPaymentModal = function(id) {
+        let tx = appData.transactions.find(t => t.id === id);
+        if(tx && tx.status !== 'paid') {
+            pendingPaymentId = id;
+            document.getElementById('paymentInfo').innerHTML = `💰 <strong>${tx.amount.toLocaleString('vi-VN')}đ</strong><br>Khách hàng: ${appData.customers.find(c=>c.id===tx.customerId)?.name}<br>Ngày giao dịch: ${tx.date}`;
+            document.getElementById('paymentDate').value = new Date().toISOString().slice(0,10);
+            document.getElementById('paymentModal').style.display = 'flex';
         }
-        saveData();
-        renderAllTabs();
-        return true;
-    }
+    };
     
-    function renderCustomersTable() {
-        let filtered = [...appData.customers];
-        const name = document.getElementById('searchName')?.value.toLowerCase() || '';
-        const phone = document.getElementById('searchPhone')?.value || '';
-        const type = document.getElementById('searchType')?.value || '';
-        const minSpent = parseFloat(document.getElementById('searchMinSpent')?.value) || 0;
-        if(name) filtered = filtered.filter(c => c.name.toLowerCase().includes(name));
-        if(phone) filtered = filtered.filter(c => c.phone.includes(phone));
-        if(type) filtered = filtered.filter(c => c.type === type);
-        if(minSpent > 0) filtered = filtered.filter(c => c.totalSpent >= minSpent);
-        const tbody = document.getElementById('customersTbody');
-        if(!tbody) return;
-        tbody.innerHTML = filtered.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.type==='vip'?'<span class="badge-vip">VIP</span>':c.type==='potential'?'<span class="badge-potential">Tiềm năng</span>':'<span class="badge-normal">Thường</span>'}</td><td class="text-warning">${c.totalSpent.toLocaleString('vi-VN')}đ</td><td>${c.transactionCount}</td></tr>`).join('');
-    }
-    
-    function renderTransactionsTable() {
-        let filtered = [...appData.transactions];
-        const searchName = document.getElementById('transSearchName')?.value.toLowerCase() || '';
-        const fromDate = document.getElementById('transDateFrom')?.value || '';
-        const minAmount = parseFloat(document.getElementById('transMinAmount')?.value) || 0;
-        if(searchName) {
-            filtered = filtered.filter(tx => {
-                const cus = appData.customers.find(c => c.id === tx.customerId);
-                return cus && cus.name.toLowerCase().includes(searchName);
-            });
+    window.confirmPayment = function() {
+        if(pendingPaymentId) {
+            let tx = appData.transactions.find(t => t.id === pendingPaymentId);
+            if(tx && tx.status !== 'paid') {
+                tx.status = 'paid';
+                tx.paymentDate = document.getElementById('paymentDate').value;
+                let customer = appData.customers.find(c => c.id === tx.customerId);
+                if(customer) { customer.totalSpent += tx.amount; customer.transactionCount += 1; }
+                saveData(); renderAllTabs(); addLog("Thanh toán", `Đã TT ${tx.amount.toLocaleString('vi-VN')}đ`);
+                showNotification(`✅ Đã thanh toán ${tx.amount.toLocaleString('vi-VN')}đ`);
+            }
+            pendingPaymentId = null;
+            document.getElementById('paymentModal').style.display = 'none';
         }
-        if(fromDate) filtered = filtered.filter(tx => tx.date >= fromDate);
-        if(minAmount > 0) filtered = filtered.filter(tx => tx.amount >= minAmount);
-        filtered.sort((a,b)=>new Date(b.date)-new Date(a.date));
-        const tbody = document.getElementById('transactionsTbody');
-        if(!tbody) return;
-        tbody.innerHTML = filtered.map(tx => {
-            const cus = appData.customers.find(c => c.id === tx.customerId);
-            return `<tr><td>${cus ? cus.name : 'Đã xóa'}</td><td class="text-success">${tx.amount.toLocaleString('vi-VN')}đ</td><td>${tx.date}</td><td><small>${tx.note || ''}</small></td></tr>`;
-        }).join('');
-    }
+    };
     
-    function updateDashboardStats() {
-        document.getElementById('statCustomers').innerText = appData.customers.length;
-        const totalRev = appData.transactions.reduce((s,t)=>s+t.amount,0);
-        document.getElementById('statRevenue').innerText = totalRev.toLocaleString('vi-VN')+'đ';
-        document.getElementById('statTransactions').innerText = appData.transactions.length;
-        document.getElementById('statVip').innerText = appData.customers.filter(c=>c.type==='vip').length;
-    }
+    window.deleteCustomer = function(id) { if(confirm("Xóa khách + toàn bộ giao dịch?")) { appData.customers = appData.customers.filter(c => c.id !== id); appData.transactions = appData.transactions.filter(t => t.customerId !== id); saveData(); renderAllTabs(); addLog("Xóa khách", `Xóa ID ${id}`); showNotification("Đã xóa khách hàng"); } };
+    window.deleteTransaction = function(id) { let tx = appData.transactions.find(t => t.id === id); if(confirm("Xóa giao dịch?")) { appData.transactions = appData.transactions.filter(t => t.id !== id); let cus = appData.customers.find(c => c.id === tx.customerId); if(cus && tx.status === 'paid') { cus.totalSpent -= tx.amount; cus.transactionCount -= 1; } saveData(); renderAllTabs(); addLog("Xóa GD", `Xóa ${tx.amount.toLocaleString('vi-VN')}đ`); showNotification("Đã xóa giao dịch"); } };
     
-    // Biểu đồ dashboard
-    let revenueChart, pieChart, barChart;
-    function initDashboardCharts() {
-        const ctxR = document.getElementById('revenueChart')?.getContext('2d');
-        if(ctxR && revenueChart) revenueChart.destroy();
-        const last7 = []; for(let i=6;i>=0;i--){let d=new Date(); d.setDate(d.getDate()-i); last7.push(d.toISOString().slice(0,10));}
-        const dailyRev = last7.map(date=>appData.transactions.filter(t=>t.date===date).reduce((s,t)=>s+t.amount,0));
-        if(ctxR) revenueChart = new Chart(ctxR, { type:'line', data:{ labels:last7.map(d=>d.slice(5)), datasets:[{ label:'Doanh thu (đ)', data:dailyRev, borderColor:'#c084fc', backgroundColor:'rgba(139,92,246,0.1)', fill:true, tension:0.3 }] }, options:{ responsive:true, maintainAspectRatio:true } });
+    window.viewCustomerDetails = function(customerId) {
+        let cus = appData.customers.find(c => c.id === customerId);
+        if(cus) {
+            let txList = appData.transactions.filter(t => t.customerId === customerId);
+            let msg = `📋 Khách hàng: ${cus.name}\n💰 Tổng chi: ${cus.totalSpent.toLocaleString('vi-VN')}đ\n📦 Số GD: ${cus.transactionCount}\n📅 Ngày tạo: ${cus.createDate}\n\n📝 Lịch sử giao dịch:\n`;
+            txList.slice(0,5).forEach(t => msg += `   - ${t.date}: ${t.amount.toLocaleString('vi-VN')}đ (${t.status === 'paid' ? 'Đã TT' : 'Chưa TT'})\n`);
+            if(txList.length > 5) msg += `   ... và ${txList.length - 5} giao dịch khác`;
+            alert(msg);
+        }
+    };
+    
+    function addCustomer(name, phone, type, createDate) { if(!name.trim()) { alert("Nhập tên!"); return false; } appData.customers.push({ id: nextCustomerId++, name: name.trim(), phone: phone.trim(), type: type, totalSpent: 0, transactionCount: 0, createDate: createDate || new Date().toISOString().slice(0,10) }); saveData(); renderAllTabs(); addLog("Thêm khách", `${name}`); showNotification(`Đã thêm khách: ${name}`); return true; }
+    function addTransaction(customerId, amount, date, note) { if(!customerId) { alert("Chọn khách!"); return false; } if(!amount || amount <= 0) { alert("Nhập số tiền!"); return false; } appData.transactions.push({ id: nextTransactionId++, customerId: parseInt(customerId), amount: parseInt(amount), date: date, note: note || "", status: "unpaid", paymentDate: null }); saveData(); renderAllTabs(); addLog("Thêm GD", `${parseInt(amount).toLocaleString('vi-VN')}đ`); showNotification(`Đã thêm giao dịch ${parseInt(amount).toLocaleString('vi-VN')}đ`); return true; }
+    
+    function renderCustomersTable() { let f = [...appData.customers]; let n = document.getElementById('searchName')?.value.toLowerCase()||'', p = document.getElementById('searchPhone')?.value||'', t = document.getElementById('searchType')?.value||''; if(n) f = f.filter(c=>c.name.toLowerCase().includes(n)); if(p) f = f.filter(c=>c.phone.includes(p)); if(t) f = f.filter(c=>c.type===t); document.getElementById('customersTbody').innerHTML = f.map(c=>`<tr onclick="viewCustomerDetails(${c.id})" style="cursor:pointer"><td><strong>${c.name}</strong></td><td>${c.phone}</td><td>${c.type==='vip'?'<span class="badge-vip">VIP</span>':c.type==='potential'?'<span class="badge-potential">Tiềm năng</span>':'<span class="badge-normal">Thường</span>'}</td><td class="text-warning">${c.totalSpent.toLocaleString('vi-VN')}đ</td><td>${c.transactionCount}</td><td>${c.createDate || '---'}</td><td><button class="btn-table btn-table-danger" onclick="event.stopPropagation(); deleteCustomer(${c.id})">Xóa</button></td></tr>`).join(''); }
+    
+    function renderTransactionsTable() { let f = [...appData.transactions]; let sn = document.getElementById('transSearchName')?.value.toLowerCase()||'', fd = document.getElementById('transDateFrom')?.value||'', ma = parseFloat(document.getElementById('transMinAmount')?.value)||0; if(sn) f = f.filter(tx=>{ let c = appData.customers.find(c=>c.id===tx.customerId); return c && c.name.toLowerCase().includes(sn); }); if(fd) f = f.filter(tx=>tx.date >= fd); if(ma>0) f = f.filter(tx=>tx.amount >= ma); f.sort((a,b)=>new Date(b.date)-new Date(a.date)); document.getElementById('transactionsTbody').innerHTML = f.map(tx=>{ let c = appData.customers.find(c=>c.id===tx.customerId); let st = tx.status==='paid'?'<span class="status-paid">Đã TT</span>':'<span class="status-unpaid">Chưa TT</span>'; let btn = tx.status==='paid'?'<button class="btn-table" disabled style="background:#334155;">Đã TT</button>':`<button class="btn-table" onclick="event.stopPropagation(); openPaymentModal(${tx.id})">Đã TT</button>`; return `<tr onclick="viewCustomerDetails(${tx.customerId})" style="cursor:pointer"><td>${c?c.name:'Đã xóa'}</td><td class="text-success">${tx.amount.toLocaleString('vi-VN')}đ</td><td>${tx.date}</td><td><small>${tx.note||''}</small></td><td>${st}</td><td>${tx.paymentDate || '---'}</td><td>${btn} <button class="btn-table btn-table-danger" onclick="event.stopPropagation(); deleteTransaction(${tx.id})">Xóa</button></td></tr>`; }).join(''); }
+    
+    function renderLogsTable() { let logs = [...appData.logs]; let s = document.getElementById('logSearch')?.value.toLowerCase()||''; if(s) logs = logs.filter(l=>l.action.toLowerCase().includes(s)||l.detail.toLowerCase().includes(s)); document.getElementById('logsTbody').innerHTML = logs.slice(0,100).map(l=>`<tr><td style="white-space:nowrap">${l.time}</td><td><strong>${l.action}</strong></td><td>${l.detail}</td><td>${l.user}</td></tr>`).join(''); if(logs.length===0) document.getElementById('logsTbody').innerHTML = '<tr><td colspan="4" class="text-muted text-center">Chưa có hoạt động</td></tr>'; }
+    document.getElementById('clearLogsBtn')?.addEventListener('click',()=>{ if(confirm("Xóa nhật ký?")){ appData.logs=[]; saveData(); renderLogsTable(); addLog("Xóa nhật ký","Đã xóa lịch sử"); showNotification("Đã xóa nhật ký"); } });
+    
+    function updateDashboardStats() { document.getElementById('statCustomers').innerText = appData.customers.length; let paid = appData.transactions.filter(t=>t.status==='paid').reduce((s,t)=>s+t.amount,0); let unpaid = appData.transactions.filter(t=>t.status!=='paid').reduce((s,t)=>s+t.amount,0); document.getElementById('statRevenue').innerText = paid.toLocaleString('vi-VN')+'đ'; document.getElementById('statUnpaid').innerText = unpaid.toLocaleString('vi-VN')+'đ'; document.getElementById('statTransactions').innerText = appData.transactions.length; }
+    
+    let revenueChart, pieChart, topSpendersChart, monthlyTxChart, cumulativeChart;
+    let currentLabels = [];
+    
+    function initCharts() {
+        let last7=[]; for(let i=6;i>=0;i--){let d=new Date(); d.setDate(d.getDate()-i); last7.push(d.toISOString().slice(0,10));}
+        let dailyRev = last7.map(date=>appData.transactions.filter(t=>t.date===date && t.status==='paid').reduce((s,t)=>s+t.amount,0));
+        let ctxR = document.getElementById('revenueChart')?.getContext('2d'); if(ctxR && revenueChart) revenueChart.destroy(); 
+        if(ctxR) { revenueChart = new Chart(ctxR, { type:'bar', data:{ labels:last7.map(d=>d.slice(5)), datasets:[{ label:'Doanh thu (đ)', data:dailyRev, backgroundColor:'#c084fc', borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:true, onClick: (e, activeEls) => { if(activeEls.length>0) { let idx = activeEls[0].index; let date = last7[idx]; let total = dailyRev[idx]; let txs = appData.transactions.filter(t=>t.date===date && t.status==='paid'); let msg = `📅 Ngày ${date}: ${total.toLocaleString('vi-VN')}đ\n`; txs.forEach(t=>{ let c=appData.customers.find(c=>c.id===t.customerId); msg += `   - ${c?.name}: ${t.amount.toLocaleString('vi-VN')}đ\n`; }); alert(msg); } } } }); }
         
-        const vipCount = appData.customers.filter(c=>c.type==='vip').length;
-        const potCount = appData.customers.filter(c=>c.type==='potential').length;
-        const norCount = appData.customers.filter(c=>c.type==='normal').length;
-        const ctxPie = document.getElementById('pieChart')?.getContext('2d');
-        if(ctxPie && pieChart) pieChart.destroy();
-        if(ctxPie) pieChart = new Chart(ctxPie, { type:'pie', data:{ labels:['VIP','Tiềm năng','Thường'], datasets:[{ data:[vipCount,potCount,norCount], backgroundColor:['#f59e0b','#8b5cf6','#334155'] }] }, options:{ responsive:true, plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8' } } } } });
+        let vip = appData.customers.filter(c=>c.type==='vip').length, pot = appData.customers.filter(c=>c.type==='potential').length, nor = appData.customers.filter(c=>c.type==='normal').length;
+        let ctxPie = document.getElementById('pieChart')?.getContext('2d'); if(ctxPie && pieChart) pieChart.destroy(); 
+        if(ctxPie) { pieChart = new Chart(ctxPie, { type:'pie', data:{ labels:['VIP','Tiềm năng','Thường'], datasets:[{ data:[vip,pot,nor], backgroundColor:['#f59e0b','#8b5cf6','#334155'] }] }, options:{ responsive:true, maintainAspectRatio:true, onClick: (e, activeEls) => { if(activeEls.length>0) { let type = activeEls[0].label; let customers = appData.customers.filter(c=> (type==='VIP' && c.type==='vip') || (type==='Tiềm năng' && c.type==='potential') || (type==='Thường' && c.type==='normal')); let msg = `📋 ${type}: ${customers.length} khách\n`; customers.slice(0,5).forEach(c=>msg+=`   - ${c.name}: ${c.totalSpent.toLocaleString('vi-VN')}đ\n`); if(customers.length>5) msg+=`   ... và ${customers.length-5} khách khác`; alert(msg); } }, plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8', font:{size:9} } } } } }); }
         
-        const groupRevenue = { vip:0, potential:0, normal:0 };
-        appData.transactions.forEach(tx=>{ const cus = appData.customers.find(c=>c.id===tx.customerId); if(cus) groupRevenue[cus.type] += tx.amount; });
-        const ctxBar = document.getElementById('barChart')?.getContext('2d');
-        if(ctxBar && barChart) barChart.destroy();
-        if(ctxBar) barChart = new Chart(ctxBar, { type:'bar', data:{ labels:['VIP','Tiềm năng','Thường'], datasets:[{ label:'Doanh thu (đ)', data:[groupRevenue.vip, groupRevenue.potential, groupRevenue.normal], backgroundColor:'#a855f7' }] }, options:{ responsive:true } });
-    }
-    
-    // BIỂU ĐỒ PHÂN TÍCH NÂNG CAO (riêng biệt)
-    function initAnalyticsCharts() {
-        // 1. Top khách theo chi tiêu
-        const top5 = [...appData.customers].sort((a,b)=>b.totalSpent-a.totalSpent).slice(0,5);
-        const ctxTop = document.getElementById('topSpendersChartAnalytics')?.getContext('2d');
-        if(ctxTop && topSpendersChart) topSpendersChart.destroy();
-        if(ctxTop) topSpendersChart = new Chart(ctxTop, { type:'bar', data:{ labels:top5.map(c=>c.name.length>15?c.name.slice(0,12)+'...':c.name), datasets:[{ label:'Tổng chi (đ)', data:top5.map(c=>c.totalSpent), backgroundColor:'#f97316' }] }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:true } });
+        let top5 = [...appData.customers].sort((a,b)=>b.totalSpent-a.totalSpent).slice(0,5);
+        let ctxTop = document.getElementById('topSpendersChart')?.getContext('2d'); if(ctxTop && topSpendersChart) topSpendersChart.destroy(); 
+        if(ctxTop) { topSpendersChart = new Chart(ctxTop, { type:'bar', data:{ labels:top5.map(c=>c.name.length>12?c.name.slice(0,10)+'..':c.name), datasets:[{ label:'Tổng chi (đ)', data:top5.map(c=>c.totalSpent), backgroundColor:'#f97316', borderRadius:8 }] }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:true, onClick: (e, activeEls) => { if(activeEls.length>0) { let idx = activeEls[0].index; let customer = top5[idx]; viewCustomerDetails(customer.id); } } } }); }
         
-        // 2. Số lượng giao dịch theo tháng
-        const months = ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5']; const monthlyTx = [0,0,0,0,0];
-        appData.transactions.forEach(tx=>{ const m = new Date(tx.date).getMonth(); if(m>=0 && m<=4) monthlyTx[m]++; });
-        const ctxMonthly = document.getElementById('monthlyTxChartAnalytics')?.getContext('2d');
-        if(ctxMonthly && monthlyTxChart) monthlyTxChart.destroy();
-        if(ctxMonthly) monthlyTxChart = new Chart(ctxMonthly, { type:'line', data:{ labels:months, datasets:[{ label:'Số giao dịch', data:monthlyTx, borderColor:'#10b981', fill:false, tension:0.3, pointBackgroundColor:'#10b981' }] }, options:{ responsive:true } });
+        let months = ['T1','T2','T3','T4','T5'], monthlyTx = [0,0,0,0,0];
+        appData.transactions.forEach(tx=>{ let m = new Date(tx.date).getMonth(); if(m>=0 && m<=4) monthlyTx[m]++; });
+        let ctxMonthly = document.getElementById('monthlyTxChart')?.getContext('2d'); if(ctxMonthly && monthlyTxChart) monthlyTxChart.destroy(); 
+        if(ctxMonthly) { monthlyTxChart = new Chart(ctxMonthly, { type:'bar', data:{ labels:months, datasets:[{ label:'Số GD', data:monthlyTx, backgroundColor:'#10b981', borderRadius:8 }] }, options:{ responsive:true, maintainAspectRatio:true, onClick: (e, activeEls) => { if(activeEls.length>0) { let idx = activeEls[0].index; let month = months[idx]; let txs = appData.transactions.filter(t=>new Date(t.date).getMonth()===idx); let msg = `📊 Tháng ${month}: ${txs.length} giao dịch\n💰 Tổng: ${txs.reduce((s,t)=>s+t.amount,0).toLocaleString('vi-VN')}đ`; alert(msg); } } } }); }
         
-        // 3. Doanh thu tích lũy
-        let cumulative = 0; const cumData = []; const sortedTx = [...appData.transactions].sort((a,b)=>new Date(a.date)-new Date(b.date));
-        sortedTx.forEach(tx=>{ cumulative += tx.amount; cumData.push(cumulative); });
-        const ctxCum = document.getElementById('cumulativeChartAnalytics')?.getContext('2d');
-        if(ctxCum && cumulativeChart) cumulativeChart.destroy();
-        if(ctxCum) cumulativeChart = new Chart(ctxCum, { type:'line', data:{ labels:sortedTx.map((_,i)=>i+1), datasets:[{ label:'Tích lũy doanh thu (đ)', data:cumData, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', fill:true, tension:0.3 }] }, options:{ responsive:true } });
+        let cumulative=0, cumData=[], dates=[], sortedTx = [...appData.transactions].filter(t=>t.status==='paid').sort((a,b)=>new Date(a.paymentDate||a.date)-new Date(b.paymentDate||b.date));
+        sortedTx.forEach(tx=>{ cumulative+=tx.amount; cumData.push(cumulative); dates.push(tx.paymentDate || tx.date); });
+        let ctxCum = document.getElementById('cumulativeChart')?.getContext('2d'); if(ctxCum && cumulativeChart) cumulativeChart.destroy(); 
+        if(ctxCum) { cumulativeChart = new Chart(ctxCum, { type:'line', data:{ labels:dates.map((_,i)=>i+1), datasets:[{ label:'Tích lũy (đ)', data:cumData, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.1)', fill:true, tension:0.3 }] }, options:{ responsive:true, maintainAspectRatio:true, onClick: (e, activeEls) => { if(activeEls.length>0) { let idx = activeEls[0].index; let amount = cumData[idx]; let date = dates[idx]; alert(`📈 Tại thời điểm ${date}:\n💰 Doanh thu tích lũy: ${amount.toLocaleString('vi-VN')}đ`); } } } }); }
     }
     
-    function renderTopCustomers() { const top3 = [...appData.customers].sort((a,b)=>b.totalSpent-a.totalSpent).slice(0,3); const container = document.getElementById('topCustomersList'); if(container) container.innerHTML = top3.map(c=>`<div class="d-flex justify-content-between mb-2"><span>⭐ ${c.name}</span><span class="text-warning">${c.totalSpent.toLocaleString('vi-VN')}đ</span></div>`).join(''); }
+    function renderTopCustomers() { let top3 = [...appData.customers].sort((a,b)=>b.totalSpent-a.totalSpent).slice(0,3); document.getElementById('topCustomersList').innerHTML = top3.map(c=>`<div class="d-flex justify-content-between" style="cursor:pointer; padding:5px; border-radius:8px;" onclick="viewCustomerDetails(${c.id})"><span>⭐ ${c.name}</span><span>${c.totalSpent.toLocaleString('vi-VN')}đ</span></div>`).join(''); }
+    function exportToExcel() { let ws = XLSX.utils.aoa_to_sheet([["Loại","Tên","SĐT","Loại khách","Tổng chi","Ngày tạo"],...appData.customers.map(c=>["Khách",c.name,c.phone,c.type,c.totalSpent,c.createDate]),[],["Giao dịch","Khách","Số tiền","Ngày GD","Ghi chú","Trạng thái","Ngày TT"],...appData.transactions.map(t=>{let c=appData.customers.find(c=>c.id===t.customerId); return ["GD",c?.name,t.amount,t.date,t.note,t.status==='paid'?"Đã TT":"Chưa TT",t.paymentDate||"---"]})]); let wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "SBIDI_Data"); XLSX.writeFile(wb, `SBIDI_${new Date().toISOString().slice(0,19)}.xlsx`); addLog("Xuất Excel","Đã xuất file"); showNotification("Đã xuất file Excel"); }
     
-    function renderAllTabs() { 
-        updateDashboardStats(); 
-        renderCustomersTable(); 
-        renderTransactionsTable(); 
-        renderTopCustomers(); 
-        initDashboardCharts(); 
-        initAnalyticsCharts();  // Gọi riêng cho phân tích nâng cao
-    }
-    
-    function openAddCustomerModal() { document.getElementById('addCustomerModal').style.display = 'flex'; }
-    function closeAddCustomerModal() { document.getElementById('addCustomerModal').style.display = 'none'; document.getElementById('newCustomerName').value = ''; document.getElementById('newCustomerPhone').value = ''; document.getElementById('newCustomerType').value = 'normal'; }
-    function confirmAddCustomer() { const name = document.getElementById('newCustomerName').value; const phone = document.getElementById('newCustomerPhone').value; const type = document.getElementById('newCustomerType').value; if(addCustomer(name, phone, type)) closeAddCustomerModal(); }
-    
-    function openAddTransactionModal() { 
-        const select = document.getElementById('newTransactionCustomerId');
-        select.innerHTML = appData.customers.map(c => `<option value="${c.id}">${c.name} - ${c.phone}</option>`).join('');
-        document.getElementById('newTransactionDate').value = new Date().toISOString().slice(0,10);
-        document.getElementById('addTransactionModal').style.display = 'flex';
-    }
-    function closeAddTransactionModal() { document.getElementById('addTransactionModal').style.display = 'none'; document.getElementById('newTransactionCustomerId').value = ''; document.getElementById('newTransactionAmount').value = ''; document.getElementById('newTransactionDate').value = ''; document.getElementById('newTransactionNote').value = ''; }
-    function confirmAddTransaction() { const customerId = document.getElementById('newTransactionCustomerId').value; const amount = document.getElementById('newTransactionAmount').value; const date = document.getElementById('newTransactionDate').value; const note = document.getElementById('newTransactionNote').value; if(addTransaction(customerId, amount, date, note)) closeAddTransactionModal(); }
+    function renderAllTabs() { updateDashboardStats(); renderCustomersTable(); renderTransactionsTable(); renderLogsTable(); renderTopCustomers(); initCharts(); }
     
     document.querySelectorAll('.tab-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.tab-content').forEach(tc=>tc.style.display='none'); document.getElementById(`tab-${btn.getAttribute('data-tab')}`).style.display='block'; renderAllTabs(); }); });
-    document.getElementById('applyFilterBtn')?.addEventListener('click',()=>renderCustomersTable());
-    document.getElementById('applyTransFilterBtn')?.addEventListener('click',()=>renderTransactionsTable());
-    document.getElementById('resetDataBtn')?.addEventListener('click',()=>resetAllData());
-    document.getElementById('backToHomeBtn')?.addEventListener('click',()=>goBackToHome());
+    document.getElementById('applyFilterBtn')?.addEventListener('click',()=>renderCustomersTable()); document.getElementById('applyTransFilterBtn')?.addEventListener('click',()=>renderTransactionsTable()); document.getElementById('resetDataBtn')?.addEventListener('click',()=>resetAllData()); document.getElementById('backToHomeBtn')?.addEventListener('click',()=>goBackToHome()); document.getElementById('exportExcelBtn')?.addEventListener('click',()=>exportToExcel()); document.getElementById('logSearch')?.addEventListener('input',()=>renderLogsTable());
+    
+    function openAddCustomerModal() { document.getElementById('addCustomerModal').style.display = 'flex'; document.getElementById('newCustomerDate').value = new Date().toISOString().slice(0,10); }
+    function closeAddCustomerModal() { document.getElementById('addCustomerModal').style.display = 'none'; document.getElementById('newCustomerName').value = ''; document.getElementById('newCustomerPhone').value = ''; }
+    function confirmAddCustomer() { addCustomer(document.getElementById('newCustomerName').value, document.getElementById('newCustomerPhone').value, document.getElementById('newCustomerType').value, document.getElementById('newCustomerDate').value); closeAddCustomerModal(); }
+    function openAddTransactionModal() { document.getElementById('newTransactionCustomerId').innerHTML = appData.customers.map(c=>`<option value="${c.id}">${c.name} - ${c.phone}</option>`).join(''); document.getElementById('newTransactionDate').value = new Date().toISOString().slice(0,10); document.getElementById('addTransactionModal').style.display = 'flex'; }
+    function closeAddTransactionModal() { document.getElementById('addTransactionModal').style.display = 'none'; document.getElementById('newTransactionCustomerId').value = ''; document.getElementById('newTransactionAmount').value = ''; document.getElementById('newTransactionDate').value = ''; document.getElementById('newTransactionNote').value = ''; }
+    function confirmAddTransaction() { addTransaction(document.getElementById('newTransactionCustomerId').value, document.getElementById('newTransactionAmount').value, document.getElementById('newTransactionDate').value, document.getElementById('newTransactionNote').value); closeAddTransactionModal(); }
+    
     document.getElementById('openAddCustomerModalBtn')?.addEventListener('click', openAddCustomerModal);
     document.getElementById('closeCustomerModalBtn')?.addEventListener('click', closeAddCustomerModal);
     document.getElementById('confirmAddCustomerBtn')?.addEventListener('click', confirmAddCustomer);
     document.getElementById('openAddTransactionModalBtn')?.addEventListener('click', openAddTransactionModal);
     document.getElementById('closeTransactionModalBtn')?.addEventListener('click', closeAddTransactionModal);
     document.getElementById('confirmAddTransactionBtn')?.addEventListener('click', confirmAddTransaction);
+    document.getElementById('confirmPaymentBtn')?.addEventListener('click', confirmPayment);
+    document.getElementById('closePaymentModalBtn')?.addEventListener('click', ()=>document.getElementById('paymentModal').style.display='none');
     
-    loadData(); renderAllTabs();
+    loadData(); renderAllTabs(); addLog("Khởi động", "Hệ thống đã sẵn sàng - Click vào biểu đồ để xem chi tiết");
 </script>
 </body>
 </html>
